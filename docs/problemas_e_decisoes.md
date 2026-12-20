@@ -90,3 +90,11 @@ e de como o pipeline trata cada uma.
 **Decisão:** a cada execução, a Silver é recriada inteira a partir do arquivo mais recente da Bronze, sobrescrevendo o Parquet anterior.
 
 **Por quê:** é a abordagem mais simples e segura para essa fonte: qualquer correção que a ANP faça em semanas antigas é incorporada automaticamente, e não há risco de duplicar linhas. A carga incremental fica para a camada Gold (Fase 6), onde o banco precisa receber só as semanas novas.
+
+### Regras de qualidade bloqueantes e de alerta
+
+**Contexto:** o pipeline roda sem supervisão, e a ANP pode publicar dados incompletos, com nomes alterados ou valores incoerentes.
+
+**Decisão:** a cada execução, 10 regras são avaliadas antes de gravar a Silver. As 8 bloqueantes (preço positivo, mínimo ≤ médio ≤ máximo, postos > 0, UF encontrada, produto e unidade conhecidos, chave única e semana de 7 dias) interrompem o pipeline se falharem. As 2 de alerta (variação semanal acima de 15% e última semana com menos registros) apenas geram aviso. Todos os resultados ficam registrados em `controle.qualidade_resultados`.
+
+**Por quê:** dados errados que chegam ao painel são piores que dados atrasados. Com a validação antes da gravação, a Silver anterior é preservada quando os dados novos são reprovados.
