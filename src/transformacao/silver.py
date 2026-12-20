@@ -1,6 +1,7 @@
 #%%
 from src import config
 from src.log import criar_logger
+from src.qualidade.validacao import validar_dados
 from src.transformacao.limpeza import (
     adicionar_colunas_derivadas,
     adicionar_uf,
@@ -42,6 +43,7 @@ def executar_silver():
 
         df, qtd_duplicatas = remover_duplicatas(df)
         logger.info('Duplicatas removidas: %d', qtd_duplicatas)
+        validar_dados(df, camada='silver')
 
         faltantes = identificar_semanas_faltantes(df)
         sem_justificativa = (faltantes['justificativa'] == 'Não informada pela ANP').sum()
