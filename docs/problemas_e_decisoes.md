@@ -98,3 +98,13 @@ e de como o pipeline trata cada uma.
 **Decisão:** a cada execução, 10 regras são avaliadas antes de gravar a Silver. As 8 bloqueantes (preço positivo, mínimo ≤ médio ≤ máximo, postos > 0, UF encontrada, produto e unidade conhecidos, chave única e semana de 7 dias) interrompem o pipeline se falharem. As 2 de alerta (variação semanal acima de 15% e última semana com menos registros) apenas geram aviso. Todos os resultados ficam registrados em `controle.qualidade_resultados`.
 
 **Por quê:** dados errados que chegam ao painel são piores que dados atrasados. Com a validação antes da gravação, a Silver anterior é preservada quando os dados novos são reprovados.
+
+### Consumo no Power BI pelo modelo estrela
+
+**Contexto:** o painel precisa de filtros que funcionem entre páginas e de indicadores calculados (variação semanal, variação em 12 meses).
+
+**Decisão:** o Power BI importa as tabelas do modelo estrela (fato e dimensões) com relacionamentos muitos-para-um e filtro em direção única. Os indicadores são medidas DAX. O preço médio é ponderado pelo número de postos pesquisados em cada UF. A view `vw_etanol_vs_gasolina` é importada e ligada às dimensões por `uf_sigla` e `data_inicial`.
+
+**Por quê:** filtros nas dimensões propagam para todos os visuais; a média ponderada evita que UFs com poucos postos pesquisados distorçam a média nacional. Como a `dim_tempo` é semanal (não contínua), as medidas calculam as datas de comparação diretamente, sem funções de inteligência de tempo.
+
+**Limitação:** a atualização do painel é manual (botão Atualizar), pois a atualização agendada exigiria Power BI Service e gateway.
